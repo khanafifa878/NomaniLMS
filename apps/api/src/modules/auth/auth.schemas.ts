@@ -5,11 +5,11 @@ export function normalizePhone(value: string): string {
   return /^[6-9]\d{9}$/.test(cleaned) ? `+91${cleaned}` : cleaned;
 }
 
-const nameSchema = z.string().trim().min(1, "Required").max(60, "Must be 60 characters or fewer");
+export const nameSchema = z.string().trim().min(1, "Required").max(60, "Must be 60 characters or fewer");
 
-const emailSchema = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address"));
+export const emailSchema = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address"));
 
-const phoneSchema = z
+export const phoneSchema = z
   .string()
   .transform(normalizePhone)
   .pipe(z.string().regex(/^\+[1-9]\d{9,14}$/, "Enter a valid phone number"));

@@ -30,7 +30,7 @@ export async function changePassword(
   const updated = await prisma.$transaction(async (tx) => {
     const saved = await tx.user.update({
       where: { id: user.id },
-      data: { passwordHash: newHash },
+      data: { passwordHash: newHash, mustChangePassword: false },
     });
     // End every existing session, including other devices.
     await tx.refreshToken.updateMany({

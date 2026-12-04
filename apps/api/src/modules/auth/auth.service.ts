@@ -23,6 +23,7 @@ function toPublicUser(user: User) {
     id: user.id,
     role: user.role,
     status: user.status,
+    mustChangePassword: user.mustChangePassword,
     firstName: user.firstName,
     lastName: user.lastName,
     email: user.email,
