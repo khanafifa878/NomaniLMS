@@ -52,7 +52,7 @@ function getDummyHash(): Promise<string> {
   return dummyHash;
 }
 
-async function issueSession(user: User, meta: SessionMeta) {
+export async function issueSession(user: User, meta: SessionMeta) {
   const accessToken = signAccessToken({ sub: user.id, role: user.role });
   const refresh = generateRefreshToken();
 
