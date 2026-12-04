@@ -8,3 +8,289 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum UserRole {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum DurationUnit {
+  DAYS
+  WEEKS
+  MONTHS
+}
+
+enum DeliveryMode {
+  ONLINE
+  OFFLINE
+  HYBRID
+}
+
+enum BatchStatus {
+  UPCOMING
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum EnrollmentStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  email           String?    @unique
+  phone           String?    @unique
+  passwordHash    String
+  role            UserRole
+  status          UserStatus @default(PENDING)
+  firstName       String
+  lastName        String
+  avatarUrl       String?
+  emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
+  lastLoginAt     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  deletedAt       DateTime?
+
+  studentProfile StudentProfile?
+  teacherProfile TeacherProfile?
+  refreshTokens  RefreshToken[]
+  coursesCreated Course[]        @relation("CourseCreatedBy")
+  auditLogs      AuditLog[]
+
+  @@index([role, status])
+  @@map("users")
+}
+
+model StudentProfile {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  userId        String    @unique @db.Uuid
+  studentCode   String    @unique
+  dateOfBirth   DateTime? @db.Date
+  gender        Gender?
+  guardianName  String?
+  guardianPhone String?
+  addressLine   String?
+  city          String?
+  state         String?
+  postalCode    String?
+  country       String    @default("IN")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enrollments Enrollment[]
+
+  @@map("student_profiles")
+}
+
+model TeacherProfile {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  userId          String    @unique @db.Uuid
+  employeeCode    String    @unique
+  qualification   String?
+  specialization  String?
+  bio             String?
+  experienceYears Int?
+  joinedOn        DateTime? @db.Date
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  batchTeachers BatchTeacher[]
+
+  @@map("teacher_profiles")
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String    @db.Uuid
+  tokenHash  String    @unique
+  deviceName String?
+  userAgent  String?
+  ipAddress  String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  actorId    String?  @db.Uuid
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model Center {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  name        String
+  code        String   @unique
+  addressLine String?
+  city        String?
+  state       String?
+  postalCode  String?
+  phone       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  batches Batch[]
+
+  @@map("centers")
+}
+
+model Category {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  courses Course[]
+
+  @@map("categories")
+}
+
+model Course {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  categoryId       String       @db.Uuid
+  title            String
+  slug             String       @unique
+  shortDescription String?
+  description      String?
+  thumbnailUrl     String?
+  level            CourseLevel  @default(BEGINNER)
+  language         String       @default("en")
+  durationValue    Int
+  durationUnit     DurationUnit @default(MONTHS)
+  feePaise         Int
+  currency         String       @default("INR")
+  status           CourseStatus @default(DRAFT)
+  isFeatured       Boolean      @default(false)
+  publishedAt      DateTime?
+  createdById      String?      @db.Uuid
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  deletedAt        DateTime?
+
+  category  Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdBy User?    @relation("CourseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  batches   Batch[]
+
+  @@index([status, categoryId])
+  @@map("courses")
+}
+
+model Batch {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  courseId         String       @db.Uuid
+  centerId         String?      @db.Uuid
+  code             String       @unique
+  name             String
+  mode             DeliveryMode
+  startDate        DateTime     @db.Date
+  endDate          DateTime?    @db.Date
+  capacity         Int?
+  feePaiseOverride Int?
+  status           BatchStatus  @default(UPCOMING)
+  enrollmentOpen   Boolean      @default(true)
+  scheduleNotes    String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  deletedAt        DateTime?
+
+  course      Course         @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  center      Center?        @relation(fields: [centerId], references: [id], onDelete: SetNull)
+  teachers    BatchTeacher[]
+  enrollments Enrollment[]
+
+  @@index([courseId, status])
+  @@index([startDate])
+  @@map("batches")
+}
+
+model BatchTeacher {
+  batchId    String   @db.Uuid
+  teacherId  String   @db.Uuid
+  isPrimary  Boolean  @default(false)
+  assignedAt DateTime @default(now())
+
+  batch   Batch          @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  teacher TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+
+  @@id([batchId, teacherId])
+  @@index([teacherId])
+  @@map("batch_teachers")
+}
+
+model Enrollment {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  studentId      String           @db.Uuid
+  batchId        String           @db.Uuid
+  status         EnrollmentStatus @default(PENDING)
+  feeAmountPaise Int
+  discountPaise  Int              @default(0)
+  discountReason String?
+  enrolledAt     DateTime         @default(now())
+  completedAt    DateTime?
+  cancelledAt    DateTime?
+  cancelReason   String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  batch   Batch          @relation(fields: [batchId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, batchId])
+  @@index([batchId, status])
+  @@map("enrollments")
+}
