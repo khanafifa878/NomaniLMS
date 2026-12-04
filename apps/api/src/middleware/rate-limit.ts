@@ -26,3 +26,4 @@ export const loginLimiter = createLimiter(
 );
 export const registerLimiter = createLimiter(60, 10, "Too many sign-up attempts. Please try again later.");
 export const refreshLimiter = createLimiter(15, 60, "Too many requests. Please try again shortly.");
+export const passwordLimiter = createLimiter(15, 10, "Too many attempts. Please try again in a few minutes.", true);

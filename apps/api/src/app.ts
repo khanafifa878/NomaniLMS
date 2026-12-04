@@ -7,7 +7,9 @@ import { logger } from "./lib/logger";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler";
 import { loginLimiter, registerLimiter } from "./middleware/rate-limit";
 import { authRouter } from "./modules/auth/auth.routes";
+import { passwordRouter } from "./modules/auth/password.routes";
 import { sessionRouter } from "./modules/auth/session.routes";
+import { usersRouter } from "./modules/users/users.routes";
 import { healthRouter } from "./modules/health/health.routes";
 
 export function createApp() {
@@ -28,6 +30,8 @@ export function createApp() {
   app.use("/api/v1/auth/register", registerLimiter);
   app.use("/api/v1/auth", authRouter);
   app.use("/api/v1/auth", sessionRouter);
+  app.use("/api/v1/auth", passwordRouter);
+  app.use("/api/v1/admin/users", usersRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

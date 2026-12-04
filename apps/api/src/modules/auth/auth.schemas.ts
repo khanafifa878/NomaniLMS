@@ -14,7 +14,7 @@ const phoneSchema = z
   .transform(normalizePhone)
   .pipe(z.string().regex(/^\+[1-9]\d{9,14}$/, "Enter a valid phone number"));
 
-const passwordSchema = z
+export const passwordSchema = z
   .string()
   .min(8, "Password must be at least 8 characters")
   .max(128, "Password must be 128 characters or fewer")
