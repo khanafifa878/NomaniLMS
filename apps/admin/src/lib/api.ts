@@ -77,7 +77,10 @@ async function parseResponse<T>(response: Response): Promise<T> {
   throw new ApiError(
     response.status,
     payload?.error?.code ?? "UNKNOWN_ERROR",
-    payload?.error?.message ?? "Something went wrong. Please try again.",
+    payload?.error?.message ??
+      (response.status >= 500
+        ? "The server is not responding. Please try again shortly."
+        : "Something went wrong. Please try again."),
     payload?.error?.details,
   );
 }
