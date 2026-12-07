@@ -13,7 +13,8 @@
     "db:studio": "prisma studio",
     "db:check": "tsx src/scripts/db-check.ts",
     "auth:check": "tsx src/scripts/auth-check.ts",
-    "admin:create": "tsx src/scripts/create-admin.ts"
+    "admin:create": "tsx src/scripts/create-admin.ts",
+    "admin:reset-password": "tsx src/scripts/reset-admin-password.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
