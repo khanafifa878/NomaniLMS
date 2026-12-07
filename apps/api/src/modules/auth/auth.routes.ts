@@ -1,6 +1,7 @@
 import { Router } from "express";
 import type { Request } from "express";
 import { AppError } from "../../lib/app-error";
+import { sendSession } from "../../lib/web-session";
 import { authenticate } from "../../middleware/authenticate";
 import { validateBody } from "../../middleware/validate";
 import { loginSchema, registerSchema } from "./auth.schemas";
@@ -15,14 +16,14 @@ function getMeta(req: Request, deviceName?: string) {
 
 authRouter.post("/register", validateBody(registerSchema), async (req, res) => {
   const body = req.body as RegisterInput;
-  const data = await registerStudent(body, getMeta(req, body.deviceName));
-  res.status(201).json({ success: true, data });
+  const session = await registerStudent(body, getMeta(req, body.deviceName));
+  sendSession(req, res, session, 201);
 });
 
 authRouter.post("/login", validateBody(loginSchema), async (req, res) => {
   const body = req.body as LoginInput;
-  const data = await login(body, getMeta(req, body.deviceName));
-  res.json({ success: true, data });
+  const session = await login(body, getMeta(req, body.deviceName));
+  sendSession(req, res, session);
 });
 
 authRouter.get("/me", authenticate, async (req, res) => {

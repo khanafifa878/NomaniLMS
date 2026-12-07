@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { AppError } from "../../lib/app-error";
+import { sendSession } from "../../lib/web-session";
 import { authenticate } from "../../middleware/authenticate";
 import { passwordLimiter } from "../../middleware/rate-limit";
 import { validateBody } from "../../middleware/validate";
@@ -17,10 +18,10 @@ passwordRouter.post(
   async (req, res) => {
     if (!req.auth) throw AppError.unauthorized();
     const body = req.body as ChangePasswordInput;
-    const data = await changePassword(req.auth.userId, body.currentPassword, body.newPassword, {
+    const session = await changePassword(req.auth.userId, body.currentPassword, body.newPassword, {
       ipAddress: req.ip,
       userAgent: req.get("user-agent"),
     });
-    res.json({ success: true, data });
+    sendSession(req, res, session);
   },
 );

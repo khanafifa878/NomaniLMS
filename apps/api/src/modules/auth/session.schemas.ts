@@ -6,13 +6,14 @@ const refreshTokenSchema = z
   .min(20, "Invalid refresh token")
   .max(200, "Invalid refresh token");
 
+// The token is optional in the body because web clients send it in a cookie instead.
 export const refreshSchema = z.object({
-  refreshToken: refreshTokenSchema,
+  refreshToken: refreshTokenSchema.optional(),
   deviceName: z.string().trim().max(100).optional(),
 });
 
 export const logoutSchema = z.object({
-  refreshToken: refreshTokenSchema,
+  refreshToken: refreshTokenSchema.optional(),
 });
 
 export type RefreshInput = z.infer<typeof refreshSchema>;
