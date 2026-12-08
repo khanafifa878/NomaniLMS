@@ -22,3 +22,8 @@ export async function resetUserPassword(id: string): Promise<string> {
   const result = await api.post<{ temporaryPassword: string }>(`/admin/users/${id}/reset-password`);
   return result.temporaryPassword;
 }
+
+export async function updateUser(id: string, payload: unknown): Promise<UserDetail> {
+  const result = await api.patch<{ user: UserDetail }>(`/admin/users/${id}`, payload);
+  return result.user;
+}

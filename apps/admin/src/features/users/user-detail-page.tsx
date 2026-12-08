@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, KeyRound, SearchX, ShieldAlert, ShieldCheck } from "lucide-react";
+import { ArrowLeft, KeyRound, Pencil, SearchX, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { ManagedRole, UserDetail } from "./types";
+import { EditUserSheet } from "./edit-user-sheet";
 import { ResetPasswordDialog, StatusDialog } from "./user-actions";
 import { fetchUser } from "./user-detail-api";
 import { UserStatusBadge } from "./user-status-badge";
@@ -155,6 +156,7 @@ export function UserDetailPage({ role }: { role: ManagedRole }) {
   const { id = "" } = useParams();
   const [statusOpen, setStatusOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   const query = useQuery({
     queryKey: ["user", id],
@@ -208,6 +210,10 @@ export function UserDetailPage({ role }: { role: ManagedRole }) {
           </div>
 
           <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setEditOpen(true)}>
+              <Pencil aria-hidden="true" />
+              Edit
+            </Button>
             <Button variant="outline" onClick={() => setResetOpen(true)}>
               <KeyRound aria-hidden="true" />
               Reset password
@@ -249,6 +255,7 @@ export function UserDetailPage({ role }: { role: ManagedRole }) {
 
         <StatusDialog user={user} open={statusOpen} onOpenChange={setStatusOpen} />
         <ResetPasswordDialog user={user} open={resetOpen} onOpenChange={setResetOpen} />
+        <EditUserSheet role={role} user={user} open={editOpen} onOpenChange={setEditOpen} />
       </div>
     );
   }
