@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, SearchX, Search, UsersRound, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Search, SearchX, UsersRound, X } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -16,9 +17,10 @@ import {
 } from "@/components/ui/table";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { cn } from "@/lib/utils";
+import { CreateUserSheet } from "./create-user-sheet";
 import type { ManagedRole, UserListItem } from "./types";
 import { UserStatusBadge } from "./user-status-badge";
-import { contactOf, formatDateTime, formatDate, fullNameOf, initialsOf } from "./user-utils";
+import { contactOf, formatDate, formatDateTime, fullNameOf, initialsOf } from "./user-utils";
 import { fetchUsers } from "./users-api";
 
 const PAGE_SIZE = 10;
@@ -34,12 +36,14 @@ type StatusFilter = (typeof STATUS_FILTERS)[number]["value"];
 const roleConfig = {
   STUDENT: {
     title: "Students",
+    singular: "student",
     plural: "students",
     description: "Everyone who has registered or been added as a student.",
     codeLabel: "Student code",
   },
   TEACHER: {
     title: "Teachers",
+    singular: "teacher",
     plural: "teachers",
     description: "Teaching staff. Teacher accounts are created by administrators.",
     codeLabel: "Employee code",
@@ -52,7 +56,7 @@ function codeOf(user: UserListItem): string {
 
 function ListSkeleton({ label }: { label: string }) {
   return (
-    <div role="status" aria-label={label} className="divide-y rounded-xl border">
+    <div role="status" aria-label={label} className="divide-y rounded-xl border bg-card">
       {Array.from({ length: 6 }, (_, index) => (
         <div key={index} className="flex items-center gap-4 p-4">
           <Skeleton className="size-9 rounded-full" />
@@ -70,13 +74,15 @@ function ListSkeleton({ label }: { label: string }) {
 interface EmptyStateProps {
   filtered: boolean;
   plural: string;
+  singular: string;
   onClear: () => void;
+  onAdd: () => void;
 }
 
-function EmptyState({ filtered, plural, onClear }: EmptyStateProps) {
+function EmptyState({ filtered, plural, singular, onClear, onAdd }: EmptyStateProps) {
   const Icon = filtered ? SearchX : UsersRound;
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-14 text-center">
+    <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed bg-card px-6 py-14 text-center">
       <div className="flex size-12 items-center justify-center rounded-full bg-muted">
         <Icon className="size-6 text-muted-foreground" aria-hidden="true" />
       </div>
@@ -85,12 +91,17 @@ function EmptyState({ filtered, plural, onClear }: EmptyStateProps) {
         <p className="text-sm text-muted-foreground">
           {filtered
             ? "Try a different name, email or phone number, or clear the filters."
-            : `${plural.charAt(0).toUpperCase()}${plural.slice(1)} you add will appear here.`}
+            : `Add the first ${singular} to get started.`}
         </p>
       </div>
-      {filtered && (
+      {filtered ? (
         <Button variant="outline" size="sm" onClick={onClear}>
           Clear filters
+        </Button>
+      ) : (
+        <Button size="sm" onClick={onAdd}>
+          <Plus aria-hidden="true" />
+          Add {singular}
         </Button>
       )}
     </div>
@@ -101,6 +112,7 @@ export function UsersListPage({ role }: { role: ManagedRole }) {
   const config = roleConfig[role];
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<StatusFilter>("");
+  const [createOpen, setCreateOpen] = useState(false);
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   // The page number belongs to one combination of filters; changing a filter starts again at page 1.
@@ -129,10 +141,12 @@ export function UsersListPage({ role }: { role: ManagedRole }) {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{config.title}</h1>
-        <p className="text-muted-foreground">{config.description}</p>
-      </div>
+      <PageHeader title={config.title} description={config.description}>
+        <Button onClick={() => setCreateOpen(true)}>
+          <Plus aria-hidden="true" />
+          Add {config.singular}
+        </Button>
+      </PageHeader>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-xs">
@@ -161,18 +175,22 @@ export function UsersListPage({ role }: { role: ManagedRole }) {
           )}
         </div>
 
-        <div className="flex gap-1" role="group" aria-label="Filter by status">
+        <div role="group" aria-label="Filter by status" className="inline-flex self-start rounded-lg bg-muted p-1">
           {STATUS_FILTERS.map((filter) => (
-            <Button
+            <button
               key={filter.value}
               type="button"
-              size="sm"
-              variant={status === filter.value ? "default" : "outline"}
               aria-pressed={status === filter.value}
               onClick={() => setStatus(filter.value)}
+              className={cn(
+                "rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                status === filter.value
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
             >
               {filter.label}
-            </Button>
+            </button>
           ))}
         </div>
       </div>
@@ -189,16 +207,25 @@ export function UsersListPage({ role }: { role: ManagedRole }) {
           </AlertDescription>
         </Alert>
       ) : data && data.items.length === 0 ? (
-        <EmptyState filtered={hasFilters} plural={config.plural} onClear={clearFilters} />
+        <EmptyState
+          filtered={hasFilters}
+          plural={config.plural}
+          singular={config.singular}
+          onClear={clearFilters}
+          onAdd={() => setCreateOpen(true)}
+        />
       ) : data ? (
         <>
           <div
-            className={cn("overflow-hidden rounded-xl border transition-opacity", isRefreshing && "opacity-60")}
+            className={cn(
+              "animate-in fade-in-0 overflow-hidden rounded-xl border bg-card transition-opacity",
+              isRefreshing && "opacity-60",
+            )}
             aria-busy={isRefreshing}
           >
             <Table>
               <TableHeader>
-                <TableRow>
+                <TableRow className="bg-muted/40 hover:bg-muted/40">
                   <TableHead>Name</TableHead>
                   <TableHead>{config.codeLabel}</TableHead>
                   <TableHead>Status</TableHead>
@@ -237,12 +264,7 @@ export function UsersListPage({ role }: { role: ManagedRole }) {
               Showing {from} to {to} of {data.pagination.total} {config.plural}
             </p>
             <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => goToPage(page - 1)}
-              >
+              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => goToPage(page - 1)}>
                 <ChevronLeft aria-hidden="true" />
                 Previous
               </Button>
@@ -262,6 +284,8 @@ export function UsersListPage({ role }: { role: ManagedRole }) {
           </div>
         </>
       ) : null}
+
+      <CreateUserSheet role={role} open={createOpen} onOpenChange={setCreateOpen} />
     </div>
   );
 }
