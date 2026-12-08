@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Plus, Search, SearchX, UsersRound, X } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
@@ -242,7 +243,7 @@ export function UsersListPage({ role }: { role: ManagedRole }) {
                           <AvatarFallback>{initialsOf(user)}</AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">
-                          <p className="truncate font-medium">{fullNameOf(user)}</p>
+                          <Link to={`/${config.plural}/${user.id}`} className="block truncate font-medium hover:underline">{fullNameOf(user)}</Link>
                           <p className="truncate text-xs text-muted-foreground">{contactOf(user)}</p>
                         </div>
                       </div>
