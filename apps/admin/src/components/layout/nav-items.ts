@@ -1,4 +1,4 @@
-import { LayoutDashboard } from "lucide-react";
+import { GraduationCap, LayoutDashboard, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export interface NavItem {
@@ -7,5 +7,22 @@ export interface NavItem {
   icon: LucideIcon;
 }
 
+export interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
 // Only pages that exist are listed here. New pages add themselves as they are built.
-export const mainNav: NavItem[] = [{ title: "Dashboard", to: "/", icon: LayoutDashboard }];
+export const navGroups: NavGroup[] = [
+  {
+    label: "Overview",
+    items: [{ title: "Dashboard", to: "/", icon: LayoutDashboard }],
+  },
+  {
+    label: "People",
+    items: [
+      { title: "Students", to: "/students", icon: GraduationCap },
+      { title: "Teachers", to: "/teachers", icon: Users },
+    ],
+  },
+];

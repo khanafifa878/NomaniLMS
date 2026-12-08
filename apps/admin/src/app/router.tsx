@@ -4,6 +4,7 @@ import { ProtectedRoute } from "@/components/protected-route";
 import { AccountPage } from "@/features/account/account-page";
 import { LoginPage } from "@/features/auth/login-page";
 import { DashboardPage } from "@/features/dashboard/dashboard-page";
+import { UsersListPage } from "@/features/users/users-list-page";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
@@ -14,6 +15,16 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: [
           { index: true, element: <DashboardPage />, handle: { title: "Dashboard" } },
+          {
+            path: "students",
+            element: <UsersListPage key="students" role="STUDENT" />,
+            handle: { title: "Students" },
+          },
+          {
+            path: "teachers",
+            element: <UsersListPage key="teachers" role="TEACHER" />,
+            handle: { title: "Teachers" },
+          },
           { path: "account", element: <AccountPage />, handle: { title: "Account" } },
         ],
       },
