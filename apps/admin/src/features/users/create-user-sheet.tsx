@@ -424,7 +424,7 @@ interface CreateUserSheetProps {
 export function CreateUserSheet({ role, open, onOpenChange }: CreateUserSheetProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-xl">
+      <SheetContent className="w-full overflow-hidden sm:w-[max(40vw,28rem)]! sm:max-w-none! sm:rounded-l-[10px]! sm:rounded-r-none!">
         <CreateUserPanel role={role} onDone={() => onOpenChange(false)} />
       </SheetContent>
     </Sheet>
