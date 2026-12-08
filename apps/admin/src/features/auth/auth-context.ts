@@ -8,6 +8,7 @@ export interface AuthContextValue {
   user: AuthUser | null;
   signIn: (identifier: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
 }
 
 export class NotAdminError extends Error {

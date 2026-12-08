@@ -77,9 +77,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearSession();
   }, [clearSession]);
 
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    const session = await api.post<SessionPayload>("/auth/change-password", {
+      currentPassword,
+      newPassword,
+    });
+    // The server ended every other session and issued a fresh one for this device.
+    setAccessToken(session.accessToken);
+    setUser(session.user);
+  }, []);
+
   const value = useMemo<AuthContextValue>(
-    () => ({ status, user, signIn, signOut }),
-    [status, user, signIn, signOut],
+    () => ({ status, user, signIn, signOut, changePassword }),
+    [status, user, signIn, signOut, changePassword],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
