@@ -10,6 +10,8 @@ import { loginLimiter, registerLimiter } from "./middleware/rate-limit";
 import { authRouter } from "./modules/auth/auth.routes";
 import { passwordRouter } from "./modules/auth/password.routes";
 import { sessionRouter } from "./modules/auth/session.routes";
+import { categoriesRouter } from "./modules/categories/categories.routes";
+import { centersRouter } from "./modules/centers/centers.routes";
 import { usersRouter } from "./modules/users/users.routes";
 import { healthRouter } from "./modules/health/health.routes";
 
@@ -34,6 +36,8 @@ export function createApp() {
   app.use("/api/v1/auth", sessionRouter);
   app.use("/api/v1/auth", passwordRouter);
   app.use("/api/v1/admin/users", usersRouter);
+  app.use("/api/v1/admin/categories", categoriesRouter);
+  app.use("/api/v1/admin/centers", centersRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
