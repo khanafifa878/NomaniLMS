@@ -1,4 +1,4 @@
-import { GraduationCap, LayoutDashboard, Users } from "lucide-react";
+import { GraduationCap, LayoutDashboard, MapPin, Tags, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export interface NavItem {
@@ -23,6 +23,13 @@ export const navGroups: NavGroup[] = [
     items: [
       { title: "Students", to: "/students", icon: GraduationCap },
       { title: "Teachers", to: "/teachers", icon: Users },
+    ],
+  },
+  {
+    label: "Catalog",
+    items: [
+      { title: "Categories", to: "/categories", icon: Tags },
+      { title: "Centers", to: "/centers", icon: MapPin },
     ],
   },
 ];

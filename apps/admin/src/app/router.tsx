@@ -2,6 +2,8 @@ import { createBrowserRouter, Navigate } from "react-router";
 import { AppShell } from "@/components/layout/app-shell";
 import { ProtectedRoute } from "@/components/protected-route";
 import { AccountPage } from "@/features/account/account-page";
+import { CategoriesPage } from "@/features/catalog/categories-page";
+import { CentersPage } from "@/features/catalog/centers-page";
 import { LoginPage } from "@/features/auth/login-page";
 import { DashboardPage } from "@/features/dashboard/dashboard-page";
 import { UserDetailPage } from "@/features/users/user-detail-page";
@@ -36,6 +38,8 @@ export const router = createBrowserRouter([
             element: <UserDetailPage key="teacher-detail" role="TEACHER" />,
             handle: { title: "Teacher" },
           },
+          { path: "categories", element: <CategoriesPage />, handle: { title: "Categories" } },
+          { path: "centers", element: <CentersPage />, handle: { title: "Centers" } },
           { path: "account", element: <AccountPage />, handle: { title: "Account" } },
         ],
       },
