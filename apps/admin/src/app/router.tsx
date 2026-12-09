@@ -4,6 +4,8 @@ import { ProtectedRoute } from "@/components/protected-route";
 import { AccountPage } from "@/features/account/account-page";
 import { CategoriesPage } from "@/features/catalog/categories-page";
 import { CentersPage } from "@/features/catalog/centers-page";
+import { CourseDetailPage } from "@/features/courses/course-detail-page";
+import { CoursesListPage } from "@/features/courses/courses-list-page";
 import { LoginPage } from "@/features/auth/login-page";
 import { DashboardPage } from "@/features/dashboard/dashboard-page";
 import { UserDetailPage } from "@/features/users/user-detail-page";
@@ -38,6 +40,8 @@ export const router = createBrowserRouter([
             element: <UserDetailPage key="teacher-detail" role="TEACHER" />,
             handle: { title: "Teacher" },
           },
+          { path: "courses", element: <CoursesListPage />, handle: { title: "Courses" } },
+          { path: "courses/:id", element: <CourseDetailPage />, handle: { title: "Course" } },
           { path: "categories", element: <CategoriesPage />, handle: { title: "Categories" } },
           { path: "centers", element: <CentersPage />, handle: { title: "Centers" } },
           { path: "account", element: <AccountPage />, handle: { title: "Account" } },
