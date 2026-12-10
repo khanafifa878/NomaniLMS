@@ -30,3 +30,4 @@ export function generateTemporaryPassword(length = 14): string {
   }
   return chars.join("");
 }
+export const generateBatchCode = () => randomCode("BAT");

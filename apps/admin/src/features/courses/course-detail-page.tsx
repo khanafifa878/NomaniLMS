@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CourseBatchesCard } from "@/features/batches/course-batches-card";
 import { ConfirmDeleteDialog, describeError } from "@/features/catalog/catalog-shared";
 import { formatDate } from "@/features/users/user-utils";
 import { ApiError } from "@/lib/api";
@@ -230,6 +231,7 @@ export function CourseDetailPage() {
           </Card>
         </div>
 
+        <CourseBatchesCard course={course} />
         <CourseFormSheet course={course} open={editOpen} onOpenChange={setEditOpen} />
         <CourseActionDialog course={course} action={action} onClose={() => setAction(null)} />
         <ConfirmDeleteDialog

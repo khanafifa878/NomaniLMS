@@ -11,6 +11,7 @@ import { authRouter } from "./modules/auth/auth.routes";
 import { passwordRouter } from "./modules/auth/password.routes";
 import { sessionRouter } from "./modules/auth/session.routes";
 import { categoriesRouter } from "./modules/categories/categories.routes";
+import { batchesRouter } from "./modules/batches/batches.routes";
 import { coursesRouter } from "./modules/courses/courses.routes";
 import { centersRouter } from "./modules/centers/centers.routes";
 import { usersRouter } from "./modules/users/users.routes";
@@ -39,6 +40,7 @@ export function createApp() {
   app.use("/api/v1/admin/users", usersRouter);
   app.use("/api/v1/admin/categories", categoriesRouter);
   app.use("/api/v1/admin/courses", coursesRouter);
+  app.use("/api/v1/admin/batches", batchesRouter);
   app.use("/api/v1/admin/centers", centersRouter);
 
   app.use(notFoundHandler);

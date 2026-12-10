@@ -2,6 +2,8 @@ import { createBrowserRouter, Navigate } from "react-router";
 import { AppShell } from "@/components/layout/app-shell";
 import { ProtectedRoute } from "@/components/protected-route";
 import { AccountPage } from "@/features/account/account-page";
+import { BatchDetailPage } from "@/features/batches/batch-detail-page";
+import { BatchesListPage } from "@/features/batches/batches-list-page";
 import { CategoriesPage } from "@/features/catalog/categories-page";
 import { CentersPage } from "@/features/catalog/centers-page";
 import { CourseDetailPage } from "@/features/courses/course-detail-page";
@@ -42,6 +44,8 @@ export const router = createBrowserRouter([
           },
           { path: "courses", element: <CoursesListPage />, handle: { title: "Courses" } },
           { path: "courses/:id", element: <CourseDetailPage />, handle: { title: "Course" } },
+          { path: "batches", element: <BatchesListPage />, handle: { title: "Batches" } },
+          { path: "batches/:id", element: <BatchDetailPage />, handle: { title: "Batch" } },
           { path: "categories", element: <CategoriesPage />, handle: { title: "Categories" } },
           { path: "centers", element: <CentersPage />, handle: { title: "Centers" } },
           { path: "account", element: <AccountPage />, handle: { title: "Account" } },
