@@ -5,6 +5,7 @@ import {
   EnrollmentStatus,
   UserStatus,
 } from "../../generated/prisma/client";
+import type { Prisma } from "../../generated/prisma/client";
 import { AppError } from "../../lib/app-error";
 import { writeAudit } from "../../lib/audit";
 import { generateBatchCode } from "../../lib/codes";
@@ -19,6 +20,9 @@ import type {
 
 // Seats are taken by pending and active enrollments.
 const OPEN_SEAT_STATUSES: EnrollmentStatus[] = [EnrollmentStatus.PENDING, EnrollmentStatus.ACTIVE];
+
+// A normal (mutable) array: "as const" below would make it read-only, which Prisma rejects.
+const teacherOrder: Prisma.BatchTeacherOrderByWithRelationInput[] = [{ isPrimary: "desc" }, { assignedAt: "asc" }];
 
 const batchSelect = {
   id: true,
@@ -46,7 +50,7 @@ const batchSelect = {
   },
   center: { select: { id: true, name: true, code: true } },
   teachers: {
-    orderBy: [{ isPrimary: "desc" }, { assignedAt: "asc" }],
+    orderBy: teacherOrder,
     select: {
       isPrimary: true,
       teacher: {
