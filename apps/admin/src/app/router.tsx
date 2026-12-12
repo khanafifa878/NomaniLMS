@@ -10,6 +10,7 @@ import { CourseDetailPage } from "@/features/courses/course-detail-page";
 import { CoursesListPage } from "@/features/courses/courses-list-page";
 import { LoginPage } from "@/features/auth/login-page";
 import { DashboardPage } from "@/features/dashboard/dashboard-page";
+import { EnrollmentsListPage } from "@/features/enrollments/enrollments-list-page";
 import { UserDetailPage } from "@/features/users/user-detail-page";
 import { UsersListPage } from "@/features/users/users-list-page";
 
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
           { path: "batches/:id", element: <BatchDetailPage />, handle: { title: "Batch" } },
           { path: "categories", element: <CategoriesPage />, handle: { title: "Categories" } },
           { path: "centers", element: <CentersPage />, handle: { title: "Centers" } },
+          { path: "enrollments", element: <EnrollmentsListPage />, handle: { title: "Enrollments" } },
           { path: "account", element: <AccountPage />, handle: { title: "Account" } },
         ],
       },

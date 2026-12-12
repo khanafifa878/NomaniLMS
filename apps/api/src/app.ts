@@ -13,6 +13,7 @@ import { sessionRouter } from "./modules/auth/session.routes";
 import { categoriesRouter } from "./modules/categories/categories.routes";
 import { batchesRouter } from "./modules/batches/batches.routes";
 import { coursesRouter } from "./modules/courses/courses.routes";
+import { enrollmentsRouter } from "./modules/enrollments/enrollments.routes";
 import { centersRouter } from "./modules/centers/centers.routes";
 import { usersRouter } from "./modules/users/users.routes";
 import { healthRouter } from "./modules/health/health.routes";
@@ -41,6 +42,7 @@ export function createApp() {
   app.use("/api/v1/admin/categories", categoriesRouter);
   app.use("/api/v1/admin/courses", coursesRouter);
   app.use("/api/v1/admin/batches", batchesRouter);
+  app.use("/api/v1/admin/enrollments", enrollmentsRouter);
   app.use("/api/v1/admin/centers", centersRouter);
 
   app.use(notFoundHandler);

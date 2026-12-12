@@ -33,6 +33,7 @@ export interface UserListResponse {
 export type Gender = "MALE" | "FEMALE" | "OTHER";
 
 export interface StudentProfileDetail {
+  id: string;
   studentCode: string;
   dateOfBirth: string | null;
   gender: Gender | null;

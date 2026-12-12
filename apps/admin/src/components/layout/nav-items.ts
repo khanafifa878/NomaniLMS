@@ -1,4 +1,13 @@
-import { BookOpen, CalendarRange, GraduationCap, LayoutDashboard, MapPin, Tags, Users } from "lucide-react";
+import {
+  BookOpen,
+  CalendarRange,
+  ClipboardList,
+  GraduationCap,
+  LayoutDashboard,
+  MapPin,
+  Tags,
+  Users,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export interface NavItem {
@@ -33,5 +42,9 @@ export const navGroups: NavGroup[] = [
       { title: "Categories", to: "/categories", icon: Tags },
       { title: "Centers", to: "/centers", icon: MapPin },
     ],
+  },
+  {
+    label: "Admissions",
+    items: [{ title: "Enrollments", to: "/enrollments", icon: ClipboardList }],
   },
 ];

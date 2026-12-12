@@ -14,6 +14,7 @@ import type { ManagedRole, UserDetail } from "./types";
 import { EditUserSheet } from "./edit-user-sheet";
 import { ResetPasswordDialog, StatusDialog } from "./user-actions";
 import { fetchUser } from "./user-detail-api";
+import { StudentEnrollmentsCard } from "@/features/enrollments/student-enrollments-card";
 import { UserStatusBadge } from "./user-status-badge";
 import {
   formatCalendarDate,
@@ -251,6 +252,13 @@ export function UserDetailPage({ role }: { role: ManagedRole }) {
           </InfoCard>
 
           {role === "STUDENT" ? <StudentDetails user={user} /> : <TeacherDetails user={user} />}
+          {role === "STUDENT" && user.studentProfile && (
+            <StudentEnrollmentsCard
+              studentId={user.studentProfile.id}
+              studentName={fullNameOf(user)}
+              suspended={user.status === "SUSPENDED"}
+            />
+          )}
         </div>
 
         <StatusDialog user={user} open={statusOpen} onOpenChange={setStatusOpen} />

@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { BatchActionDialog } from "./batch-actions";
 import type { BatchActionKey } from "./batch-actions";
 import { BatchFormSheet } from "./batch-form-sheet";
+import { BatchRosterCard } from "@/features/enrollments/batch-roster-card";
 import { BatchStatusBadge } from "./batch-status-badge";
 import { BatchTeachersSheet } from "./batch-teachers-sheet";
 import { formatDateRange, modeLabel, seatsLabel } from "./batch-utils";
@@ -320,6 +321,7 @@ export function BatchDetailPage() {
           </Card>
         </div>
 
+        <BatchRosterCard batch={batch} />
         <BatchFormSheet batch={batch} open={editOpen} onOpenChange={setEditOpen} />
         <BatchTeachersSheet batch={batch} open={teachersOpen} onOpenChange={setTeachersOpen} />
         <BatchActionDialog batch={batch} action={action} onClose={() => setAction(null)} />
