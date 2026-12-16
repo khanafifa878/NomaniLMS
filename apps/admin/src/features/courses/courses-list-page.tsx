@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { formatDuration, formatFee, levelLabel } from "./course-utils";
 import { CourseFormSheet } from "./course-form-sheet";
 import { CourseStatusBadge } from "./course-status-badge";
+import { CourseThumbnail } from "./course-thumbnail";
 import { fetchCourses } from "./courses-api";
 
 const PAGE_SIZE = 10;
@@ -212,7 +213,7 @@ export function CoursesListPage() {
                 {data.items.map((course) => (
                   <TableRow key={course.id}>
                     <TableCell>
-                      <div className="min-w-0">
+                      <div className="flex min-w-0 items-center gap-3"><CourseThumbnail url={course.thumbnailUrl} title={course.title} className="size-11 shrink-0" /><div className="min-w-0">
                         <Link
                           to={`/courses/${course.id}`}
                           className="flex items-center gap-1.5 truncate font-medium hover:underline"
@@ -223,7 +224,7 @@ export function CoursesListPage() {
                           )}
                         </Link>
                         <p className="truncate text-xs text-muted-foreground">{course.category.name}</p>
-                      </div>
+                      </div></div>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">{levelLabel(course.level)}</TableCell>
                     <TableCell className="hidden lg:table-cell">

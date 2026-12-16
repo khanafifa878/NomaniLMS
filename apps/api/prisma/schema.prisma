@@ -191,6 +191,7 @@ model Category {
   name        String   @unique
   slug        String   @unique
   description String?
+  imageUrl    String?
   sortOrder   Int      @default(0)
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())

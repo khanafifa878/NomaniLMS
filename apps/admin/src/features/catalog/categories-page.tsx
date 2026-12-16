@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { ImageUpload } from "@/components/image-upload";
+import { CourseThumbnail } from "@/features/courses/course-thumbnail";
 import { ApiError } from "@/lib/api";
 import { deleteCategory, fetchCategories, saveCategory } from "./catalog-api";
 import {
@@ -45,6 +47,7 @@ const categorySchema = z.object({
       "Enter a whole number from 0 to 10000",
     ),
   isActive: z.boolean(),
+  imageUrl: z.string(),
 });
 
 type CategoryFormValues = z.infer<typeof categorySchema>;
@@ -56,6 +59,7 @@ function toPayload(values: CategoryFormValues) {
     description: description === "" ? null : description,
     sortOrder: values.sortOrder.trim() === "" ? 0 : Number(values.sortOrder),
     isActive: values.isActive,
+    imageUrl: values.imageUrl.trim() === "" ? null : values.imageUrl.trim(),
   };
 }
 
@@ -83,6 +87,7 @@ function CategoryPanel({ category, onDone }: PanelProps) {
       description: category?.description ?? "",
       sortOrder: category ? String(category.sortOrder) : "",
       isActive: category?.isActive ?? true,
+      imageUrl: category?.imageUrl ?? "",
     },
   });
 
@@ -122,6 +127,12 @@ function CategoryPanel({ category, onDone }: PanelProps) {
         className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 pb-4"
       >
         {formError && <p className="text-sm text-destructive">{formError}</p>}
+
+        <ImageUpload
+          label="Category image"
+          value={watch("imageUrl") || null}
+          onChange={(url) => setValue("imageUrl", url ?? "", { shouldDirty: true })}
+        />
 
         <FormField id="name" label="Name" error={errors.name?.message}>
           <Input
@@ -246,12 +257,12 @@ export function CategoriesPage() {
               {items.map((category) => (
                 <TableRow key={category.id}>
                   <TableCell>
-                    <div className="min-w-0">
+                    <div className="flex min-w-0 items-center gap-3"><CourseThumbnail url={category.imageUrl} title={category.name} className="size-11 shrink-0" /><div className="min-w-0">
                       <p className="truncate font-medium">{category.name}</p>
                       <p className="truncate text-xs text-muted-foreground">
                         {category.description ?? `/${category.slug}`}
                       </p>
-                    </div>
+                    </div></div>
                   </TableCell>
                   <TableCell className="hidden tabular-nums sm:table-cell">{category.courseCount}</TableCell>
                   <TableCell className="hidden tabular-nums md:table-cell">{category.sortOrder}</TableCell>

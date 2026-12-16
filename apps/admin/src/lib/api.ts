@@ -87,13 +87,13 @@ async function parseResponse<T>(response: Response): Promise<T> {
 
 function send(path: string, method: string, body: unknown, withAuth: boolean): Promise<Response> {
   const headers: Record<string, string> = { "X-Client-Type": "web" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (body !== undefined && !(body instanceof FormData)) headers["Content-Type"] = "application/json";
   if (withAuth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
   return fetch(`${API_BASE}${path}`, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
     credentials: "same-origin",
   });
 }
@@ -147,6 +147,7 @@ export const api = {
   get: <T>(path: string) => request<T>("GET", path),
   post: <T>(path: string, body: unknown = {}) => request<T>("POST", path, body),
   patch: <T>(path: string, body: unknown = {}) => request<T>("PATCH", path, body),
+  upload: <T>(path: string, form: FormData) => request<T>("POST", path, form),
   delete: <T>(path: string) => request<T>("DELETE", path),
   put: <T>(path: string, body: unknown = {}) => request<T>("PUT", path, body),
 };

@@ -15,6 +15,8 @@ import { batchesRouter } from "./modules/batches/batches.routes";
 import { coursesRouter } from "./modules/courses/courses.routes";
 import { enrollmentsRouter } from "./modules/enrollments/enrollments.routes";
 import { centersRouter } from "./modules/centers/centers.routes";
+import { studentRouter } from "./modules/student/student.routes";
+import { UPLOADS_DIR, uploadsRouter } from "./modules/uploads/uploads.routes";
 import { usersRouter } from "./modules/users/users.routes";
 import { healthRouter } from "./modules/health/health.routes";
 
@@ -44,6 +46,10 @@ export function createApp() {
   app.use("/api/v1/admin/batches", batchesRouter);
   app.use("/api/v1/admin/enrollments", enrollmentsRouter);
   app.use("/api/v1/admin/centers", centersRouter);
+  app.use("/api/v1/admin/uploads", uploadsRouter);
+  // Images must be viewable from the admin site and from the phone apps, so this one route allows cross-origin use.
+  app.use("/api/v1/uploads", (_req, res, next) => { res.setHeader("Cross-Origin-Resource-Policy", "cross-origin"); next(); }, express.static(UPLOADS_DIR, { maxAge: "7d", index: false, dotfiles: "deny" }));
+app.use("/api/v1/student", studentRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

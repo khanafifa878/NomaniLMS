@@ -10,6 +10,7 @@ export interface Course {
   slug: string;
   shortDescription: string | null;
   description: string | null;
+  thumbnailUrl: string | null;
   level: CourseLevel;
   language: string;
   durationValue: number;

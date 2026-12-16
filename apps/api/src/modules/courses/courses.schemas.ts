@@ -9,11 +9,23 @@ const optionalText = (max: number) =>
     .transform((value) => (value === "" ? null : value))
     .nullable();
 
+// Images are either uploaded through this API or hosted elsewhere over https.
+const imageUrl = z
+  .string()
+  .trim()
+  .max(500, "Use 500 characters or fewer")
+  .refine(
+    (value) => /^https:\/\/\S+$/.test(value) || /^\/api\/v1\/uploads\/images\/[A-Za-z0-9._-]+$/.test(value),
+    "Use an uploaded image or an https link",
+  )
+  .nullable();
+
 export const createCourseSchema = z.object({
   title: z.string().trim().min(3, "Enter at least 3 characters").max(120, "Use 120 characters or fewer"),
   categoryId: z.uuid("Choose a category"),
   shortDescription: optionalText(200).optional(),
   description: optionalText(5000).optional(),
+  thumbnailUrl: imageUrl.optional(),
   level: z.enum(CourseLevel).optional(),
   language: z
     .string()

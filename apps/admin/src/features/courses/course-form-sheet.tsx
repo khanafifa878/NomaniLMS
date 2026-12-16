@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { ImageUpload } from "@/components/image-upload";
 import { fetchCategories } from "@/features/catalog/catalog-api";
 import { FormField, describeError, sideSheetClassName } from "@/features/catalog/catalog-shared";
 import type { Category } from "@/features/catalog/types";
@@ -51,6 +52,7 @@ const courseFormSchema = z.object({
   shortDescription: z.string().trim().max(200, "Use 200 characters or fewer"),
   description: z.string().trim().max(5000, "Use 5000 characters or fewer"),
   isFeatured: z.boolean(),
+  thumbnailUrl: z.string(),
 });
 
 type CourseFormValues = z.infer<typeof courseFormSchema>;
@@ -67,6 +69,7 @@ function toDefaults(course: Course | null): CourseFormValues {
     shortDescription: course?.shortDescription ?? "",
     description: course?.description ?? "",
     isFeatured: course?.isFeatured ?? false,
+    thumbnailUrl: course?.thumbnailUrl ?? "",
   };
 }
 
@@ -87,6 +90,7 @@ function toPayload(values: CourseFormValues) {
     shortDescription: orNull(values.shortDescription),
     description: orNull(values.description),
     isFeatured: values.isFeatured,
+    thumbnailUrl: orNull(values.thumbnailUrl),
   };
 }
 
@@ -105,6 +109,8 @@ function CourseFormPanel({ course, categories, onDone }: FormPanelProps) {
     register,
     handleSubmit,
     setError,
+    setValue,
+    watch,
     formState: { errors, isDirty, isSubmitting },
   } = useForm<CourseFormValues>({
     resolver: zodResolver(courseFormSchema),
@@ -175,6 +181,12 @@ function CourseFormPanel({ course, categories, onDone }: FormPanelProps) {
         <section className="space-y-4">
           <h3 className="text-sm font-semibold">Course details</h3>
           <div className="grid gap-4 sm:grid-cols-2">
+            <ImageUpload
+              label="Course thumbnail"
+              className="sm:col-span-2"
+              value={watch("thumbnailUrl") || null}
+              onChange={(url) => setValue("thumbnailUrl", url ?? "", { shouldDirty: true })}
+            />
             <FormField id="title" label="Title" className="sm:col-span-2" error={errors.title?.message}>
               <Input autoComplete="off" autoFocus {...field("title")} />
             </FormField>

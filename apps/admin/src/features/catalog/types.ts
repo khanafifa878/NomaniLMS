@@ -3,6 +3,7 @@ export interface Category {
   name: string;
   slug: string;
   description: string | null;
+  imageUrl: string | null;
   sortOrder: number;
   isActive: boolean;
   courseCount: number;

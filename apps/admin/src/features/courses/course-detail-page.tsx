@@ -28,6 +28,7 @@ import { CourseActionDialog } from "./course-actions";
 import type { CourseActionKey } from "./course-actions";
 import { CourseFormSheet } from "./course-form-sheet";
 import { CourseStatusBadge } from "./course-status-badge";
+import { CourseThumbnail } from "./course-thumbnail";
 import { formatDuration, formatFee, languageLabel, levelLabel } from "./course-utils";
 import { deleteCourse, fetchCourse } from "./courses-api";
 
@@ -195,6 +196,7 @@ export function CourseDetailPage() {
         )}
 
         <div className="grid gap-6 lg:grid-cols-2">
+          <CourseThumbnail url={course.thumbnailUrl} title={course.title} className="aspect-[21/9] max-h-72 w-full lg:col-span-2" />
           <InfoCard title="Overview">
             <InfoItem label="Level" value={levelLabel(course.level)} />
             <InfoItem label="Language" value={languageLabel(course.language)} />

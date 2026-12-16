@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { imageUrlSchema } from "../../lib/image-url";
 
 const name = z
   .string()
@@ -16,6 +17,7 @@ const description = z
 export const createCategorySchema = z.object({
   name,
   description: description.optional(),
+  imageUrl: imageUrlSchema.optional(),
   sortOrder: z.number().int().min(0).max(10000).optional(),
   isActive: z.boolean().optional(),
 });
