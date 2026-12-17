@@ -10,6 +10,7 @@ import { EmptyState, ErrorState } from "@/components/ui/state-views";
 import { EnrollmentCard } from "@/features/enrollments/enrollment-card";
 import { fetchMyEnrollments } from "@/features/enrollments/enrollments-api";
 import { useColors } from "@/hooks/use-colors";
+import { useRefreshOnFocus } from "@/hooks/use-refresh-on-focus";
 import { ApiError } from "@/lib/api";
 
 const FILTERS = [
@@ -28,6 +29,7 @@ export default function MyLearningScreen() {
   const [filter, setFilter] = useState<FilterKey>("ALL");
 
   const query = useQuery({ queryKey: ["student", "enrollments"], queryFn: fetchMyEnrollments });
+  useRefreshOnFocus(query.refetch);
   const all = query.data ?? [];
   const count = (key: FilterKey) => (key === "ALL" ? all.length : all.filter((item) => item.status === key).length);
   const visible = filter === "ALL" ? all : all.filter((item) => item.status === filter);

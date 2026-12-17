@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import type { Href } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { ScreenHeader } from "@/components/ui/screen-header";
@@ -13,6 +13,7 @@ import { CourseCard } from "@/features/courses/course-card";
 import { fetchCategories, fetchCourses } from "@/features/courses/courses-api";
 import { useColors } from "@/hooks/use-colors";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useRefreshOnFocus } from "@/hooks/use-refresh-on-focus";
 import { ApiError } from "@/lib/api";
 
 const PAGE_SIZE = 10;
@@ -32,6 +33,12 @@ export default function CoursesScreen() {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState<string | null>(null);
+  const params = useLocalSearchParams<{ category?: string; t?: string }>();
+
+  // A category tapped on the Home tab arrives here as a parameter.
+  useEffect(() => {
+    if (params.category) setCategoryId(params.category);
+  }, [params.category, params.t]);
   const debouncedSearch = useDebouncedValue(search.trim(), 350);
 
   const categoriesQuery = useQuery({
@@ -48,6 +55,7 @@ export default function CoursesScreen() {
     getNextPageParam: (last) => (last.page * last.pageSize < last.total ? last.page + 1 : undefined),
   });
 
+  useRefreshOnFocus(query.refetch);
   const courses = query.data?.pages.flatMap((page) => page.items) ?? [];
   const total = query.data?.pages[0]?.total ?? 0;
   const filtering = debouncedSearch !== "" || categoryId !== null;

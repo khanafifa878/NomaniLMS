@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { useColorScheme } from "react-native";
 
 import { AuthProvider, useAuth } from "@/features/auth/auth-context";
+import { PlaceProvider } from "@/features/prayer/place-context";
+import { SettingsProvider } from "@/features/settings/settings-context";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -39,10 +41,14 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={scheme === "dark" ? DarkTheme : DefaultTheme}>
       <QueryClientProvider client={queryClient}>
+        <SettingsProvider>
+          <PlaceProvider>
         <AuthProvider>
           <StatusBar style="auto" />
           <RootNavigator />
         </AuthProvider>
+      </PlaceProvider>
+        </SettingsProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );
