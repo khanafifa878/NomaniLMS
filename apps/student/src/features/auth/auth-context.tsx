@@ -31,6 +31,8 @@ interface AuthContextValue {
   user: AuthUser | null;
   signIn: (identifier: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  updateProfile: (input: { firstName: string; lastName: string; phone: string | null }) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -101,7 +103,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus("signedOut");
   }, []);
 
-  const value = useMemo(() => ({ status, user, signIn, signOut }), [status, user, signIn, signOut]);
+  const updateProfile = useCallback(async (input: { firstName: string; lastName: string; phone: string | null }) => {
+    const result = await api<{ user: AuthUser }>("/auth/me", { method: "PATCH", body: input });
+    setUser(result.user);
+  }, []);
+
+  // Changing the password issues new tokens; the old ones stop working, so the new ones are saved.
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    const session = await api<Session<AuthUser>>("/auth/change-password", {
+      method: "POST",
+      body: { currentPassword, newPassword },
+    });
+    await startSession(session);
+    setUser(session.user);
+  }, []);
+
+  const value = useMemo(
+    () => ({ status, user, signIn, signOut, updateProfile, changePassword }),
+    [status, user, signIn, signOut, updateProfile, changePassword],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
