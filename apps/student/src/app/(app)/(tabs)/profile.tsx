@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -8,7 +7,9 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { AppButton } from "@/components/ui/app-button";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { useAuth } from "@/features/auth/auth-context";
-import { useColors, useGradients } from "@/hooks/use-colors";
+import { AvatarEditor } from "@/features/profile/avatar-editor";
+import { useColors } from "@/hooks/use-colors";
+import { useResponsive } from "@/hooks/use-responsive";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -44,10 +45,9 @@ function ActionRow({ icon, label, onPress }: { icon: IconName; label: string; on
 
 export default function ProfileScreen() {
   const colors = useColors();
-  const gradients = useGradients();
   const router = useRouter();
+  const { pad } = useResponsive();
   const { user, signOut } = useAuth();
-  const initials = `${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase();
 
   function confirmSignOut() {
     Alert.alert("Sign out?", "You will need to sign in again to see your courses.", [
@@ -59,15 +59,14 @@ export default function ProfileScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScreenHeader title="Profile" subtitle="Your account" />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ padding: pad, gap: 20, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <Animated.View entering={FadeInDown.duration(450)} style={styles.identity}>
-          <LinearGradient colors={gradients.button} style={styles.avatar}>
-            <Text style={[styles.avatarText, { color: colors.primaryForeground }]}>{initials}</Text>
-          </LinearGradient>
-          <Text style={{ color: colors.text, fontSize: 22, fontWeight: "800" }}>
+          <AvatarEditor size={96} />
+          <Text style={{ color: colors.text, fontSize: 22, fontWeight: "800", marginTop: 6 }}>
             {user?.firstName} {user?.lastName}
           </Text>
           <Text style={{ color: colors.textSecondary, fontSize: 14 }}>Student</Text>
+          <Text style={{ color: colors.textSecondary, fontSize: 12 }}>Tap your photo to change it</Text>
         </Animated.View>
 
         <Animated.View
@@ -81,6 +80,7 @@ export default function ProfileScreen() {
         <Animated.View entering={FadeInDown.duration(450).delay(200)} style={{ gap: 12 }}>
           <ActionRow icon="create-outline" label="Edit profile" onPress={() => router.push("/edit-profile" as Href)} />
           <ActionRow icon="lock-closed-outline" label="Change password" onPress={() => router.push("/change-password" as Href)} />
+          <ActionRow icon="settings-outline" label="Prayer times and dates" onPress={() => router.push("/settings" as Href)} />
         </Animated.View>
 
         <Animated.View entering={FadeInDown.duration(450).delay(300)}>
@@ -93,10 +93,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: 24, gap: 20, paddingBottom: 40 },
-  identity: { alignItems: "center", gap: 6, paddingTop: 4 },
-  avatar: { width: 84, height: 84, borderRadius: 42, alignItems: "center", justifyContent: "center", marginBottom: 6 },
-  avatarText: { fontSize: 30, fontWeight: "800" },
+  identity: { alignItems: "center", gap: 3, paddingTop: 4 },
   card: { borderWidth: 1, borderRadius: 18, padding: 16, gap: 14 },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 14 },
   divider: { height: StyleSheet.hairlineWidth },

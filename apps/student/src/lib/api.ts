@@ -1,7 +1,9 @@
 import { clearTokens, readTokens, saveTokens } from "./token-storage";
+import { API_URL } from "./config";
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
+// The server address comes from config.ts, which follows the computer that serves the app.
 const TIMEOUT_MS = 15000;
+const UPLOAD_TIMEOUT_MS = 60000;
 
 export class ApiError extends Error {
   constructor(
@@ -58,22 +60,23 @@ async function send(path: string, { method = "GET", body, auth = true }: Request
   if (!API_URL) throw new ApiError("CONFIG_ERROR", "The app is missing its server address.", 0);
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), body instanceof FormData ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
   try {
     const headers: Record<string, string> = { Accept: "application/json" };
-    if (body !== undefined) headers["Content-Type"] = "application/json";
+    if (body !== undefined && !(body instanceof FormData)) headers["Content-Type"] = "application/json";
     if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
     const response = await fetch(`${API_URL}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
       signal: controller.signal,
     });
     const json = await response.json().catch(() => null);
     return { status: response.status, json };
-  } catch {
-    throw new ApiError("NETWORK_ERROR", "Can't reach the server. Check your internet connection and try again.", 0);
+  } catch (error) {
+    console.warn("[api] request failed:", method, path, error);
+    throw new ApiError("NETWORK_ERROR", `Can't reach the server${__DEV__ ? ` (${API_URL})` : ""}. Check your internet connection and try again.`, 0);
   } finally {
     clearTimeout(timer);
   }

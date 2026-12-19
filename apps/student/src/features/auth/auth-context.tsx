@@ -33,6 +33,7 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
   updateProfile: (input: { firstName: string; lastName: string; phone: string | null }) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  replaceUser: (user: AuthUser) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -118,9 +119,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(session.user);
   }, []);
 
+  const replaceUser = useCallback((next: AuthUser) => setUser(next), []);
+
   const value = useMemo(
-    () => ({ status, user, signIn, signOut, updateProfile, changePassword }),
-    [status, user, signIn, signOut, updateProfile, changePassword],
+    () => ({ status, user, signIn, signOut, updateProfile, changePassword, replaceUser }),
+    [status, user, signIn, signOut, updateProfile, changePassword, replaceUser],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
