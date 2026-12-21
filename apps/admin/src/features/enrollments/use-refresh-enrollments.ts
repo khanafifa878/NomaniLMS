@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 
 // Everything on screen that depends on enrollments or seat counts.
-const AFFECTED_KEYS = ["enrollments", "enrollment", "batch", "batches", "batch-options", "student-options"];
+const AFFECTED_KEYS = ["enrollments", "enrollment", "batch", "batches", "batch-options", "student-options", "dashboard"];
 
 export function useRefreshEnrollments() {
   const queryClient = useQueryClient();

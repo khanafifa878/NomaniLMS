@@ -88,6 +88,7 @@ model User {
   refreshTokens  RefreshToken[]
   coursesCreated Course[]        @relation("CourseCreatedBy")
   auditLogs      AuditLog[]
+  duaFavorites   DuaFavorite[]
 
   @@index([role, status])
   @@map("users")
@@ -295,4 +296,68 @@ model Enrollment {
   @@unique([studentId, batchId])
   @@index([batchId, status])
   @@map("enrollments")
+}
+
+enum DuaCategoryKind {
+  GENERAL
+  MORNING
+  EVENING
+  AFTER_SALAH
+}
+
+model DuaCategory {
+  id        String          @id @default(uuid(7)) @db.Uuid
+  name      String          @unique
+  nameUrdu  String?
+  slug      String          @unique
+  icon      String          @default("book-outline")
+  kind      DuaCategoryKind @default(GENERAL)
+  sortOrder Int             @default(0)
+  isActive  Boolean         @default(true)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  duas Dua[]
+
+  @@map("dua_categories")
+}
+
+model Dua {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  categoryId         String    @db.Uuid
+  title              String
+  titleUrdu          String?
+  arabic             String
+  transliteration    String?
+  translationUrdu    String?
+  translationEnglish String?
+  reference          String?
+  virtue             String?
+  repeatCount        Int       @default(1)
+  sortOrder          Int       @default(0)
+  isPublished        Boolean   @default(false)
+  featuredOn         DateTime? @db.Date
+  reviewedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  category  DuaCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  favorites DuaFavorite[]
+
+  @@index([categoryId, isPublished])
+  @@index([featuredOn])
+  @@map("duas")
+}
+
+model DuaFavorite {
+  userId    String   @db.Uuid
+  duaId     String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dua  Dua  @relation(fields: [duaId], references: [id], onDelete: Cascade)
+
+  @@id([userId, duaId])
+  @@index([duaId])
+  @@map("dua_favorites")
 }
