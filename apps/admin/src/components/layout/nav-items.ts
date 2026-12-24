@@ -5,6 +5,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   MapPin,
+  Moon,
   Tags,
   Users,
 } from "lucide-react";
@@ -46,5 +47,9 @@ export const navGroups: NavGroup[] = [
   {
     label: "Admissions",
     items: [{ title: "Enrollments", to: "/enrollments", icon: ClipboardList }],
+  },
+  {
+    label: "Content",
+    items: [{ title: "Duas", to: "/duas", icon: Moon }],
   },
 ];

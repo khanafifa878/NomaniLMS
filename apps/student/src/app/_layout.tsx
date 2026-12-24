@@ -1,4 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Amiri_400Regular, Amiri_700Bold } from "@expo-google-fonts/amiri";
+import { NotoNastaliqUrdu_400Regular } from "@expo-google-fonts/noto-nastaliq-urdu";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -13,12 +16,20 @@ SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
   const { status } = useAuth();
+  const queryClient = useQueryClient();
+  const [fontsLoaded, fontError] = useFonts({ Amiri_400Regular, Amiri_700Bold, NotoNastaliqUrdu_400Regular });
+  const fontsReady = fontsLoaded || fontError !== null;
+
+  // Nothing from one student's session should still be on screen for the next one.
+  useEffect(() => {
+    if (status === "signedOut") queryClient.clear();
+  }, [status, queryClient]);
 
   useEffect(() => {
-    if (status !== "loading") void SplashScreen.hideAsync();
-  }, [status]);
+    if (status !== "loading" && fontsReady) void SplashScreen.hideAsync();
+  }, [status, fontsReady]);
 
-  if (status === "loading") return null;
+  if (status === "loading" || !fontsReady) return null;
 
   return (
     <Stack screenOptions={{ headerShown: false, animation: "fade", animationDuration: 350 }}>

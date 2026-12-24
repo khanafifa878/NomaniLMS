@@ -68,6 +68,7 @@ export async function listDuasForStudent(userId: string, query: StudentDuasQuery
             { transliteration: { contains: search, mode: "insensitive" as const } },
             { translationEnglish: { contains: search, mode: "insensitive" as const } },
             { translationUrdu: { contains: search, mode: "insensitive" as const } },
+            { category: { name: { contains: search, mode: "insensitive" as const } } },
             { arabic: { contains: search } },
           ],
         }
